@@ -1,4 +1,4 @@
-# OCP Java healthcare platform — 0.3.0 candidate
+# OCP Java healthcare platform 
 Java 21 / Spring Boot / MySQL 8.4 / Flyway / JDBC / HTML CSS JS. This is an unverified build candidate, not a production release. The previous Python pilot is not required. Legacy source and schema are reference only; no automatic migration of legacy data.
 
 ## Local startup
