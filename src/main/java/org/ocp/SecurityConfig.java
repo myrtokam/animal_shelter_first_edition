@@ -1,0 +1,6 @@
+package org.ocp;
+import org.springframework.context.annotation.*;import org.springframework.security.config.annotation.web.builders.HttpSecurity;import org.springframework.security.web.SecurityFilterChain;import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;import org.springframework.security.crypto.password.PasswordEncoder;import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+@Configuration public class SecurityConfig {
+@Bean PasswordEncoder encoder(){return new BCryptPasswordEncoder(12);}
+@Bean SecurityFilterChain chain(HttpSecurity h)throws Exception{return h.authorizeHttpRequests(a->a.requestMatchers("/","/index.html","/style.css","/app.js","/api/login","/api/csrf","/api/register").permitAll().anyRequest().authenticated()).csrf(c->c.csrfTokenRepository(new HttpSessionCsrfTokenRepository())).headers(x->x.contentSecurityPolicy(c->c.policyDirectives("default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"))).exceptionHandling(e->e.authenticationEntryPoint((q,s,z)->s.sendError(401))).build();}
+}

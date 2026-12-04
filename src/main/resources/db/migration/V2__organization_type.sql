@@ -1,0 +1,1 @@
+ALTER TABLE organizations ADD COLUMN type VARCHAR(20) NOT NULL DEFAULT 'clinic';

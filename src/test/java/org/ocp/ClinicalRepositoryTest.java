@@ -1,0 +1,1 @@
+package org.ocp;import org.junit.jupiter.api.Test;import static org.junit.jupiter.api.Assertions.*;class ClinicalRepositoryTest{@Test void identifiers(){assertEquals("health_alerts",ClinicalRepository.slug("Health alerts"));assertEquals("`birth_date`",ClinicalRepository.col("Birth date"));}}
