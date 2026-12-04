@@ -1,3 +1,11 @@
 .env
 target/
 .idea/
+
+# Environment secrets
+.env.*
+!.env.example
+
+# Python generated files
+__pycache__/
+*.pyc

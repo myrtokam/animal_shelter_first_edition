@@ -24,7 +24,27 @@ services:
       OCP_ADMIN_EMAIL: ${OCP_ADMIN_EMAIL:?required}
       OCP_ADMIN_PASSWORD: ${OCP_ADMIN_PASSWORD:?required}
       OCP_SECURE_COOKIE: ${OCP_SECURE_COOKIE:-true}
+      OCP_REGISTRATION_ENABLED: "false"
+      SPRING_FLYWAY_ENABLED: "false"
     ports:
       - '127.0.0.1:8080:8080'
+
+  migration:
+    image: flyway/flyway:11.7.2
+    profiles:
+      - migration
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL: jdbc:mysql://db:3306/ocp
+      FLYWAY_USER: ocp_migration
+      FLYWAY_PASSWORD: ${OCP_MIGRATION_PASSWORD:?required}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_CLEAN_DISABLED: "true"
+    volumes:
+      - ./src/main/resources/db/migration:/flyway/sql:ro
+    command: migrate
+
 volumes:
   mysql_data:

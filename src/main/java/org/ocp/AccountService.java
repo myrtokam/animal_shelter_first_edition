@@ -1,6 +1,9 @@
 package org.ocp;
 import java.util.*;import org.springframework.stereotype.Service;import org.springframework.jdbc.core.JdbcTemplate;import org.springframework.security.crypto.password.PasswordEncoder;import org.springframework.boot.ApplicationRunner;import org.springframework.context.annotation.Bean;import org.springframework.transaction.annotation.Transactional;import org.springframework.web.server.ResponseStatusException;import org.springframework.http.HttpStatus;
 @Service public class AccountService {final JdbcTemplate db;final PasswordEncoder enc;AccountService(JdbcTemplate d,PasswordEncoder e){db=d;enc=e;}
+    public boolean matchesPassword(String raw, String encoded) { return enc.matches(raw, encoded); }
+    public String encodePassword(String raw) { return enc.encode(raw); }
+    public JdbcTemplate getDb() { return db; }
 record Account(long id,long org,String email,String role,boolean active,String password){}
 Account byEmail(String email){return db.query("SELECT * FROM users WHERE email=?",(r,i)->new Account(r.getLong("id"),r.getLong("org_id"),r.getString("email"),r.getString("role"),r.getBoolean("active"),r.getString("password")),email).stream().findFirst().orElse(null);}
 Account require(String email){Account a=byEmail(email);if(a==null||!a.active())throw new ResponseStatusException(HttpStatus.FORBIDDEN);return a;}

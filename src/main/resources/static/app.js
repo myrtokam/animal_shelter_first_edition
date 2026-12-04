@@ -1,6 +1,80 @@
 'use strict';
 const $=id=>document.getElementById(id), node=(tag,text='')=>{const e=document.createElement(tag);e.textContent=text;return e};let me,modules={},records=[],special=[],current='Animals',editing=null;
-async function api(path,method='GET',body){const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json','X-CSRF-TOKEN':me?.csrf||''},...(body===undefined?{}:{body:JSON.stringify(body)})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||d.error||('Request failed ('+r.status+')'));return d}
+
+
+function clearSession(){
+    me = null;
+    modules = {};
+    records = [];
+    special = [];
+    editing = null;
+    current = 'Animals';
+
+    $('workspace').hidden = true;
+    $('logout').hidden = true;
+    $('login').hidden = false;
+
+    for(const id of ['rows','head','nav','stats','fields']){
+        $(id).replaceChildren();
+    }
+
+    $('identity').textContent = '';
+
+    if($('dialog').open){
+        $('dialog').close();
+    }
+}
+
+async function api(path, method='GET', body){
+    const headers = {
+        'Content-Type': 'application/json'
+    };
+
+    if(!['GET','HEAD','OPTIONS'].includes(method)){
+        if(!me?.csrf){
+            throw Error('Session expired. Please sign in again.');
+        }
+
+        headers['X-CSRF-TOKEN'] = me.csrf;
+    }
+
+    const r = await fetch('/api/' + path,{
+        method,
+        headers,
+        credentials:'same-origin',
+        cache:'no-store',
+        ...(body === undefined ? {} : {
+            body:JSON.stringify(body)
+        })
+    });
+
+    const d = await r.json().catch(()=>({}));
+
+    if(r.status === 429){
+        throw Error('Too many login attempts. Try again later.');
+    }
+
+    if(r.status === 401){
+        clearSession();
+        throw Error('Authentication required or invalid credentials.');
+    }
+
+    if(r.status === 403){
+        throw Error('Access denied or session changed. Sign in again if necessary.');
+    }
+
+    if(r.status === 409){
+        throw Error('Duplicate entry or record conflict.');
+    }
+
+    if(!r.ok){
+        throw Error(d.message || d.error ||
+            ('Request failed (' + r.status + ')'));
+    }
+
+    return d;
+}
+
 function error(e){$('message').textContent=e.message}function button(text,fn){const b=node('button',text);b.onclick=()=>Promise.resolve().then(fn).catch(error);return b}
 async function start(){modules=await api('modules');$('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;$('identity').textContent=(await api('organization')).name+' · '+me.email+' · '+me.role;await refresh()}
 async function refresh(){records=await api('records');if(current==='Users')special=await api('users');if(current==='Audit log')special=await api('audit');render()}

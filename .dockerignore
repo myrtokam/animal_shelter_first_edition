@@ -3,3 +3,9 @@ legacy
 .env
 target
 frontend
+
+# Environment secrets
+.env.*
+
+__pycache__/
+*.pyc
